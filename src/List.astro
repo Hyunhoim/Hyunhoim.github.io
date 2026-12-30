@@ -1,0 +1,14 @@
+---
+import {slug,formatDate,tagUrl} from './blog'
+const {items}=Astro.props
+---
+{items.map(({data:p,id})=><article class="row">
+  <img src={'/'+slug(p.category)+'.svg'} alt="" width="164" height="106"/>
+  <div>
+    <div class="meta"><a href={'/'+slug(p.category)+'/'}>{p.category}</a><time datetime={p.date.toISOString()}>{formatDate(p.date)}</time></div>
+    <h3><a href={'/posts/'+id+'/'}>{p.title}</a></h3>
+    <div class="tags">{p.tags.map(t=><a href={tagUrl(t)}>#{t}</a>)}</div>
+  </div>
+  <span aria-hidden="true" class="arrow">↗</span>
+</article>)}
+{!items.length && <p>아직 발행한 글이 없습니다.</p>}

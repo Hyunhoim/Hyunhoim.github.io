@@ -1,0 +1,62 @@
+---
+import '@fontsource-variable/newsreader'
+import 'pretendard/dist/web/variable/pretendardvariable.css'
+import 'katex/dist/katex.min.css'
+import './style.css'
+import {categories, slug} from './blog'
+const {title,posts,active,description}=Astro.props
+---
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="description" content={description||'임현호의 언어모델 연구 노트. 논문 리뷰, 기초 이론, 프로젝트와 실험을 기록합니다.'}/>
+  <link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)}/>
+  <link rel="icon" href="/mark.svg"/>
+  <title>{title?title+' · Hyunho Lim':'Hyunho Lim · Research Notes'}</title>
+  <script is:inline>try{ document.documentElement.dataset.theme=localStorage.theme||'light' }catch{}</script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로</a>
+<header><div class="wrap bar">
+  <a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt=""/>Hyunho Lim</a>
+  <nav id="nav">{['About',...categories].map(n=><a aria-current={active===n?'page':undefined} href={'/'+slug(n)+'/'}>{n}</a>)}</nav>
+  <button id="search" aria-label="글 검색" title="검색 (/)"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5"/></svg></button>
+  <button id="theme" aria-label="화면 테마 전환"><svg viewBox="0 0 24 24"><path class="moon" d="M21 14A9.2 9.2 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg></button>
+  <button id="menu" aria-label="메뉴" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24"><path d="M2 7h20M2 17h20"/></svg></button>
+</div></header>
+<main class="wrap" id="main"><slot/></main>
+<footer class="wrap">© {new Date().getFullYear()} Hyunho Lim <a href="/tags/">Tags</a><a href="/archive/">Archive</a><a href="https://github.com/Hyunhoim">GitHub ↗</a></footer>
+<dialog aria-label="글 검색">
+  <form method="dialog"><input type="search" placeholder="제목, 본문, 태그 검색" aria-label="검색어" autofocus/><button>닫기</button></form>
+  <div aria-live="polite">
+    {posts.map(({data,id,body})=><a href={'/posts/'+id+'/'} data-text={[data.title,data.category,data.description,...data.tags,body].join(' ').toLowerCase()}>{data.title}</a>)}
+    <p hidden>검색 결과가 없습니다.</p>
+  </div>
+</dialog>
+<script>
+  const dialog = document.querySelector('dialog')!
+  const input = dialog.querySelector('input')!
+  const links = [...dialog.querySelectorAll('a')]
+  document.querySelector('#search')!.addEventListener('click',()=>dialog.showModal())
+  document.addEventListener('keydown',e=>{
+    if(e.key==='/'&&!dialog.open&&!e.ctrlKey&&!e.metaKey){
+      e.preventDefault()
+      dialog.showModal()
+    }
+  })
+  input.oninput=()=>{
+    for (const link of links) link.hidden=!link.dataset.text!.includes(input.value.trim().toLowerCase())
+    dialog.querySelector('p')!.hidden=links.some(a=>!a.hidden)
+  }
+  const menu=document.querySelector('#menu')!
+  menu.addEventListener('click',()=>menu.setAttribute('aria-expanded',String(document.querySelector('nav')!.classList.toggle('open'))))
+  document.querySelector('#theme')!.addEventListener('click',()=>{
+    const root=document.documentElement
+    root.dataset.theme=root.dataset.theme==='dark'?'light':'dark'
+    try{localStorage.theme=root.dataset.theme}catch{}
+  })
+</script>
+</body>
+</html>

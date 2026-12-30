@@ -1,0 +1,48 @@
+---
+import {getCollection,render} from 'astro:content'
+import {categories, slug, formatDate,tagUrl} from '../blog'
+import Layout from '../Layout.astro'
+import List from '../List.astro'
+import Hero from '../Hero.astro'
+
+export async function getStaticPaths(){
+  const posts=(await getCollection('posts')).sort((a,b)=>b.data.date.getTime()-a.data.date.getTime()||b.data.order-a.data.order)
+  const tags=[...new Set(posts.flatMap(p=>p.data.tags))].sort()
+  const page=(path,title,items,post=null)=>({params:{path},props:{title,items,posts,tags,post}})
+  return [
+    page(undefined,'',posts.slice(0,5)),
+    page('about','About',[]), page('archive','Archive',posts),
+    page('tags','Tags',[]),
+    ...categories.map(c=>page(slug(c),c,posts.filter(p=>p.data.category===c))),
+    ...tags.map(t=>page('tags/'+t,'#'+t,posts.filter(p=>p.data.tags.includes(t)))),
+    ...posts.map(p=>page('posts/'+p.id,p.data.title,[],p))
+  ]
+}
+const {title,items,posts,tags,post}=Astro.props
+const Content=post && (await render(post)).Content
+const data=post?.data
+---
+<Layout title={title} posts={posts} active={data?.category||title} description={data?.description}>
+  {!title && <Hero/>}
+  {post ? <article class="prose">
+    <div class="meta"><a href={'/'+slug(data.category)+'/'}>{data.category}</a><time>{formatDate(data.date)}</time></div>
+    <h1>{title}</h1>
+    <p class="lead">{data.description}</p>
+    <Content/>
+    <div class="tags">{data.tags.map(t=><a href={tagUrl(t)}>#{t}</a>)}</div>
+    <a href="/archive/">← 글 목록</a>
+  </article> : title==='About' ? <article class="prose">
+    <h1>About</h1><h2>임현호 · Hyunho Lim</h2>
+    <p>경상국립대학교 컴퓨터공학부에서 공부하고 있습니다. 산업 현장의 언어를 이해하고, 판단의 근거를 설명할 수 있는 언어모델에 관심이 있습니다.</p>
+    <h2>관심 있는 질문</h2>
+    <p>특정 분야의 용어와 업무를 학습한 모델이 처음 보는 질문에도 잘 답할 수 있을까요? 모델에 학습시킬 지식과 그때그때 검색할 정보를 어떻게 나눠야 할까요?</p>
+    <p>이 블로그에 논문을 읽다가 생긴 질문과 <a href="/experiments/">작은 실험</a>, <a href="/projects/">프로젝트</a>에서 내린 설계 결정을 기록합니다.</p>
+    <a href="https://github.com/Hyunhoim">GitHub ↗</a>
+  </article> : <>
+    <div class:list={['section',{inner:!!title}]}>
+      {title?<h1>{title}</h1>:<h2>Recent Posts</h2>}
+      <a href={title==='Archive'||title.startsWith('#')?'/tags/':'/archive/'}>{title==='Archive'||title.startsWith('#')?'Tags':'View archive'} <span>→</span></a>
+    </div>
+    {title==='Tags'?<div class="tags cloud">{tags.map(t=><a href={tagUrl(t)}>#{t}</a>)}</div>:<List items={items}/>}
+  </>}
+</Layout>
