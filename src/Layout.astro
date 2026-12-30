@@ -22,12 +22,12 @@ const {title,posts,active,description}=Astro.props
 <header><div class="wrap bar">
   <a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt=""/>Hyunho Lim</a>
   <nav id="nav">{['About',...categories].map(n=><a aria-current={active===n?'page':undefined} href={'/'+slug(n)+'/'}>{n}</a>)}</nav>
-  <button id="search" aria-label="글 검색" title="검색 (/)"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5"/></svg></button>
+  {posts.length>0 && <button id="search" aria-label="글 검색" title="검색 (/)"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5"/></svg></button>}
   <button id="theme" aria-label="화면 테마 전환"><svg viewBox="0 0 24 24"><path class="moon" d="M21 14A9.2 9.2 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg></button>
   <button id="menu" aria-label="메뉴" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24"><path d="M2 7h20M2 17h20"/></svg></button>
 </div></header>
 <main class="wrap" id="main"><slot/></main>
-<footer class="wrap">© {new Date().getFullYear()} Hyunho Lim <a href="/tags/">Tags</a><a href="/archive/">Archive</a><a href="https://github.com/Hyunhoim">GitHub ↗</a></footer>
+<footer class="wrap">© {new Date().getFullYear()} Hyunho Lim {posts.length>0 && <><a href="/tags/">Tags</a><a href="/archive/">Archive</a></>}<a href="https://github.com/Hyunhoim">GitHub ↗</a></footer>
 <dialog aria-label="글 검색">
   <form method="dialog"><input type="search" placeholder="제목, 본문, 태그 검색" aria-label="검색어" autofocus/><button>닫기</button></form>
   <div aria-live="polite">
@@ -39,9 +39,9 @@ const {title,posts,active,description}=Astro.props
   const dialog = document.querySelector('dialog')!
   const input = dialog.querySelector('input')!
   const links = [...dialog.querySelectorAll('a')]
-  document.querySelector('#search')!.addEventListener('click',()=>dialog.showModal())
+  document.querySelector('#search')?.addEventListener('click',()=>dialog.showModal())
   document.addEventListener('keydown',e=>{
-    if(e.key==='/'&&!dialog.open&&!e.ctrlKey&&!e.metaKey){
+    if(links.length&&e.key==='/'&&!dialog.open&&!e.ctrlKey&&!e.metaKey){
       e.preventDefault()
       dialog.showModal()
     }
