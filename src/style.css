@@ -1,3 +1,7 @@
+.prose img{max-width:100%;height:auto}
+.prose table{display:block;overflow:auto;border-collapse:collapse}
+.prose th,.prose td{padding:6px 12px;border:1px solid var(--line)}
+.prose blockquote{border-left:3px solid var(--blue);padding-left:18px;margin-left:0}
 .directory h2{font-size:34px;padding-bottom:20px;border-bottom:1px solid var(--line)}
 .directory>a{display:grid;grid-template-columns:94px 202px 1fr auto;align-items:center;gap:28px;padding:18px 0;border-bottom:1px solid var(--line)}
 .directory strong{font:540 26px/1.1 var(--serif);letter-spacing:-.035em}
