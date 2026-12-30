@@ -11,7 +11,7 @@ const {title,posts,active,description}=Astro.props
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <meta name="description" content={description||'임현호의 언어모델 연구 노트. 논문 리뷰, 기초 이론, 프로젝트와 실험을 기록합니다.'}/>
+  <meta name="description" content={description||'임현호 · 언어모델 연구 노트'}/>
   <link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)}/>
   <link rel="icon" href="/mark.svg"/>
   <title>{title?title+' · Hyunho Lim':'Hyunho Lim · Research Notes'}</title>

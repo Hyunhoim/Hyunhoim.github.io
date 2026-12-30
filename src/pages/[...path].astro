@@ -1,6 +1,6 @@
 ---
 import {getCollection,render} from 'astro:content'
-import {categories, intro, slug, formatDate,tagUrl} from '../blog'
+import {categories, slug, formatDate,tagUrl} from '../blog'
 import Layout from '../Layout.astro'
 import List from '../List.astro'
 import Hero from '../Hero.astro'
@@ -21,7 +21,7 @@ export async function getStaticPaths(){
 const {title,items,posts,tags,post}=Astro.props
 const Content=post && (await render(post)).Content
 const data=post?.data
-const section=intro[title]
+const section=categories.some(name=>name===title)
 ---
 <Layout title={title} posts={posts} active={data?.category||title} description={data?.description}>
   {!title && <Hero/>}
@@ -34,20 +34,19 @@ const section=intro[title]
     <a href="/archive/">← 글 목록</a>
   </article> : title==='About' ? <article class="prose">
     <h1>About</h1><h2>임현호 · Hyunho Lim</h2>
-    <p>경상국립대학교 컴퓨터공학부에서 공부하고 있습니다. 산업 현장의 언어를 이해하고, 판단의 근거를 설명할 수 있는 언어모델에 관심이 있습니다.</p>
-    <h2>관심 있는 질문</h2>
-    <p>특정 분야의 용어와 업무를 학습한 모델이 처음 보는 질문에도 잘 답할 수 있을까요? 모델에 학습시킬 지식과 그때그때 검색할 정보를 어떻게 나눠야 할까요?</p>
-    <p>이 블로그에 논문을 읽다가 생긴 질문과 <a href="/study-notes/">공부 기록</a>, <a href="/projects/">프로젝트</a>에서 내린 설계 결정을 기록합니다.</p>
+    <p>경상국립대학교 컴퓨터공학부</p>
+    <h2>Research Interests</h2>
+    <p>Domain Adaptation · LLM Post-training · AI Agents</p>
     <a href="https://github.com/Hyunhoim">GitHub ↗</a>
   </article> : !title && !posts.length ? <section class="directory">
     <h2>Categories</h2>
     {categories.map(n=><a href={'/'+slug(n)+'/'}>
       <img src={'/'+slug(n)+'.svg'} width="94" height="61" alt=""/>
-      <strong>{n}</strong><span>{intro[n][0]}</span><i aria-hidden="true">→</i>
+      <strong>{n}</strong><i aria-hidden="true">→</i>
     </a>)}
   </section> : <>
     {section && <section class="opening">
-      <div><h1>{title}</h1><p>{section[1]}</p><small>{section[2]}</small></div>
+      <h1>{title}</h1>
       <img src={'/'+slug(title)+'.svg'} width="246" height="159" alt=""/>
     </section>}
     {(items.length>0 || (title==='Tags' && tags.length>0)) && <>
