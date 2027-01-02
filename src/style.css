@@ -41,7 +41,8 @@ main{min-height:70vh}
 h1,h2,h3{margin:0;line-height:1.17;letter-spacing:-.035em}
 h1,h2{font-family:var(--serif);font-weight:520}
 .hero h1{font-size:clamp(60px,6.3vw,86px);letter-spacing:-.056em;font-weight:490;line-height:1.03}
-.hero p{color:var(--sub);font-size:18px;line-height:1.8;margin:15px 0 24px;letter-spacing:-.023em}
+.hero p strong{color:var(--ink);font-weight:600}
+.hero p{color:var(--sub);font-size:18px;line-height:1.5;margin:18px 0;letter-spacing:-.023em}
 .profile{gap:26px;font-weight:550;font-size:15px}
 .profile a{gap:7px}.profile a:first-child{color:var(--blue)}
 .wave{position:absolute;width:49%;right:0;color:#3763ed;pointer-events:none}
